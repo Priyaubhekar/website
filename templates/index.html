@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPL Cricket Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.page{display:none}.page.active{display:block}
+.match-panel{background:#0b1226;border:2px solid #7c3aed}.match-panel h2{color:#fff;font-size:32px}
+.muted{color:#94a3b8}.purple-text{color:#a78bfa;letter-spacing:2px;font-weight:700}
+.match-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#111a33;border:1px solid #334155;border-radius:16px;padding:18px;margin-top:16px}
+.venue-box{flex-basis:100%}.team-score,.big-score{flex:1;min-width:110px;text-align:center}
+.big-score b{font-size:32px}.vs{width:50px;text-align:center;font-size:24px;font-weight:800;color:#facc15}
+.team-logo{width:66px;height:66px;margin:0 auto 8px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;border:3px solid #facc15}
+.winner-banner{margin-top:12px;padding:14px 18px;border-radius:12px;background:linear-gradient(90deg,#312e81,#7c3aed);font-weight:700}
+.star-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.star-card{border-radius:18px;padding:20px;min-height:170px}
+.orange{background:linear-gradient(120deg,#ea580c,#f59e0b)}.purple{background:linear-gradient(120deg,#6d28d9,#db2777)}
+.star-card h3{font-size:28px;margin:10px 0 4px}
+.star-stats{display:flex;gap:24px;margin-top:18px;flex-wrap:wrap}.star-stats b{display:block;font-size:24px}
+.trend-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.trend-bar{height:18px;border-radius:6px;background:linear-gradient(90deg,#7c3aed,#db2777)}
+@media(max-width:800px){.star-row{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>🏏 IPL Cricket Analytics</h1><p>Cricket Statistical Analysis Dashboard</p></div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" onclick="showPage('matchPage',this)">🏏 Match Analysis</button>
+<button class="tab" onclick="showPage('teamPage',this)">👥 Team Analysis</button>
+<button class="tab" onclick="showPage('seasonPage',this)">📅 Season Analysis</button>
+<button class="tab" onclick="showPage('groundPage',this)">🏟️ Ground Analysis</button>
+<button class="tab" onclick="showPage('playerPage',this)">⭐ Player Analysis</button>
+<button class="tab" onclick="showPage('statsPage',this)">📊 Statistical Analysis</button>
+</nav>
+
+<section class="stats">
+<div class="card"><h3>Total Matches</h3><h2 id="matches">0</h2></div>
+<div class="card"><h3>Total Runs</h3><h2 id="runs">0</h2></div>
+<div class="card"><h3>Total Wickets</h3><h2 id="wickets">0</h2></div>
+<div class="card"><h3>Total Fours</h3><h2 id="fours">0</h2></div>
+<div class="card"><h3>Total Sixes</h3><h2 id="sixes">0</h2></div>
+<div class="card"><h3>Total Players</h3><h2 id="players">0</h2></div>
+<div class="card"><h3>Total Teams</h3><h2 id="totalTeams">0</h2></div>
+</section>
+
+<div class="page active" id="matchPage">
+<section class="panel match-panel">
+<small class="purple-text">DASHBOARD</small><h2>Match Analysis</h2>
+<p class="muted">Select a season, then select a match and click View</p>
+<div class="filter-row">
+<select id="matchSeason"><option value="">Select Season</option></select>
+<select id="matchSelect"><option value="">Select Season First</option></select>
+<button class="main-btn" onclick="loadMatch()">View</button></div>
+<div class="match-hero">
+<div class="venue-box"><small>Indian Premier League</small><h3>📍 <span id="venueName">Select Match</span></h3><p class="muted" id="matchDate"></p></div>
+<div class="team-score"><div class="team-logo" id="team1Logo">T1</div><h3 id="team1Name">Team 1</h3></div>
+<div class="big-score"><b id="team1Score">-</b><p class="muted">Score</p></div><div class="vs">VS</div>
+<div class="big-score"><b id="team2Score">-</b><p class="muted">Score</p></div>
+<div class="team-score"><div class="team-logo" id="team2Logo">T2</div><h3 id="team2Name">Team 2</h3></div></div>
+<div class="winner-banner">🏆 <span id="winnerText">Result will appear after selecting a match</span></div>
+<div class="star-row">
+<div class="star-card orange"><small>🏏 TOP BATSMAN</small><h3 id="topBatName">-</h3><p id="topBatTeam"></p>
+<div class="star-stats"><div><b id="topBatRuns">-</b>Runs</div><div><b id="topBatBalls">-</b>Balls</div><div><b id="topBatFours">-</b>Fours</div><div><b id="topBatSR">-</b>SR</div></div></div>
+<div class="star-card purple"><small>🎯 TOP BOWLER</small><h3 id="topBowlName">-</h3><p></p>
+<div class="star-stats"><div><b id="topBowlWkts">-</b>Wickets</div><div><b id="topBowlOvers">-</b>Overs</div><div><b id="topBowlEcon">-</b>Economy</div><div><b id="topBowlRuns">-</b>Runs Given</div></div></div>
+</div>
+<p style="margin-top:16px">🪙 Toss Winner: <b id="tossText">-</b> &nbsp; ⭐ Player of the Match: <b id="pomText">-</b></p>
+</section></div>
+
+<div class="page" id="teamPage">
+<section class="panel"><h2>👥 Team Analysis</h2>
+<div class="filter-row"><select id="teamSelect"></select><button class="main-btn" onclick="loadTeam()">View</button></div>
+<div id="teamResult"><p class="muted">Select a team and click View</p></div></section>
+<section class="panel"><h2>🏏 All Teams Runs</h2><div id="teams">Loading...</div></section></div>
+
+<div class="page" id="seasonPage">
+<section class="panel"><h2>📅 Season Analysis</h2>
+<div class="filter-row"><select id="seasonSelect"></select><button class="main-btn" onclick="loadSeason()">View</button></div>
+<div id="seasonResult"><p class="muted">Select a season and click View</p></div></section></div>
+
+<div class="page" id="groundPage">
+<section class="panel"><h2>🏟️ Ground Analysis</h2>
+<div class="filter-row"><select id="groundSelect"></select><button class="main-btn" onclick="loadGround()">View</button></div>
+<div id="groundResult"><p class="muted">Select a ground and click View</p></div></section></div>
+
+<div class="page" id="playerPage">
+<section class="panel"><h2>🔍 Player Search</h2>
+<div class="search-row"><input id="playerInput" placeholder="Enter player name... Virat, Dhoni, Rohit">
+<button id="searchBtn">Search</button></div><div id="playerResult"></div></section>
+<div class="two-col">
+<section class="panel"><h2>🏆 Top 10 Batsmen</h2><div id="batters">Loading...</div></section>
+<section class="panel"><h2>🎯 Top 10 Bowlers</h2><div id="bowlers">Loading...</div></section>
+</div></div>
+
+<div class="page" id="statsPage">
+<section class="panel"><h2>📊 Statistical Analysis</h2><div id="analysisBox">Loading...</div></section>
+<section class="panel"><h2>📈 Season Trend</h2><div id="trendBox"></div></section>
+<section class="panel"><h2>🏆 Team Win Percentage</h2><div id="winBox"></div></section>
+<section class="panel"><h2>📊 Data Visualization</h2>
+<h3>Line Chart: Season Wise Average Runs</h3>
+<canvas id="lineChart" width="900" height="320" style="width:100%;background:#fff;border-radius:14px"></canvas>
+<h3 style="margin-top:24px">Pie Chart: Team Wins</h3>
+<canvas id="pieChart" width="520" height="420" style="background:#fff;border-radius:14px"></canvas>
+<div id="pieLegend"></div></section>
+<section class="panel"><h2>📁 CSV Upload</h2>
+<p>Upload additional IPL dataset CSV file</p>
+<div class="filter-row"><input type="file" id="csvFile" accept=".csv">
+<button class="main-btn" onclick="uploadCSV()">Upload</button><span id="uploadMsg"></span></div></section>
+</div>
+</main>
+<footer><p>IPL Cricket Statistical Analysis System</p></footer>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+const photos={"V Kohli":"Virat_Kohli","MS Dhoni":"MS_Dhoni","RG Sharma":"Rohit_Sharma","KL Rahul":"KL_Rahul","HH Pandya":"Hardik_Pandya","JJ Bumrah":"Jasprit_Bumrah","RR Pant":"Rishabh_Pant","Shubman Gill":"Shubman_Gill","AB de Villiers":"AB_de_Villiers","CH Gayle":"Chris_Gayle","DA Warner":"David_Warner","SK Raina":"Suresh_Raina","RA Jadeja":"Ravindra_Jadeja","YS Chahal":"Yuzvendra_Chahal"};
+async function searchPlayer(){
+ const q=playerInput.value.trim(),box=playerResult; if(!q)return;
+ box.innerHTML='<p>Searching...</p>';
+ const d=await(await fetch('/api/player?name='+encodeURIComponent(q))).json();
+ if(!d.found){box.innerHTML='<p>Player not found</p>';return;}
+ let img='https://ui-avatars.com/api/?size=300&background=db2777&color=fff&name='+encodeURIComponent(d.name);
+ if(photos[d.name]){try{const w=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+photos[d.name])).json();if(w.thumbnail)img=w.thumbnail.source;}catch(e){}}
+ box.innerHTML=`<div class="player-card"><img src="${img}"><div style="flex:1"><h3>${d.name}</h3><p>${d.teams.join(', ')}</p>
+ <div class="player-stats">
+ <div><b>${d.matches}</b>Matches</div><div><b>${d.runs}</b>Runs</div>
+ <div><b>${d.batting_average}</b>Batting Avg</div><div><b>${d.strike_rate}</b>Strike Rate</div>
+ <div><b>${d.highest}</b>Highest</div><div><b>${d.fours}</b>Fours</div><div><b>${d.sixes}</b>Sixes</div>
+ <div><b>${d.fifties}</b>50s</div><div><b>${d.hundreds}</b>100s</div>
+ <div><b>${d.wickets}</b>Wickets</div><div><b>${d.economy}</b>Economy</div>
+ <div><b>${d.bowling_average}</b>Bowling Avg</div>
+ </div></div></div>
+ <h3 style="margin-top:24px">📅 Match History (${d.history.length} matches)</h3>
+ <div class="filter-row"><select id="seasonFilter"><option value="">All Years</option>
+ ${[...new Set(d.history.map(h=>h.season))].sort().reverse().map(s=>`<option>${s}</option>`).join('')}</select>
+ <select id="opponentFilter"><option value="">All Opponent Teams</option>
+ ${[...new Set(d.history.map(h=>h.opponent))].sort().map(t=>`<option>${t}</option>`).join('')}</select>
+ <span id="filterCount"></span></div>
+ <div class="history-wrap"><table class="history-table">
+ <tr><th>Date</th><th>Opponent Team</th><th>Location</th><th>Runs</th><th>4s/6s</th><th>Wickets</th><th>Winner</th></tr>
+ ${d.history.map(h=>`<tr data-season="${h.season}" data-opponent="${h.opponent}">
+ <td>${h.date}<br><small>${h.season}</small></td><td>${h.opponent}</td><td>${h.venue}<br><small>${h.city}</small></td>
+ <td><b>${h.runs}</b> (${h.balls})</td><td>${h.fours}/${h.sixes}</td><td>${h.wickets}</td><td>${h.winner}</td></tr>`).join('')}
+ </table></div>`;
+ const rows=document.querySelectorAll('.history-table tr[data-season]');
+ function applyFilter(){
+  let c=0,r=0;
+  rows.forEach(row=>{const show=(!seasonFilter.value||row.dataset.season===seasonFilter.value)&&(!opponentFilter.value||row.dataset.opponent===opponentFilter.value);
+  row.style.display=show?'':'none'; if(show){c++;r+=parseInt(row.children[3].innerText)||0;}});
+  filterCount.innerText=c+' matches, '+r+' runs';
+ }
+ seasonFilter.onchange=applyFilter; opponentFilter.onchange=applyFilter; applyFilter();
+}
+searchBtn.onclick=searchPlayer;
+playerInput.addEventListener('keydown',e=>{if(e.key==='Enter')searchPlayer();});
+for(let y=2026;y>=2008;y--){matchSeason.innerHTML+=`<option>${y}</option>`;seasonSelect.innerHTML+=`<option>${y}</option>`;}
+async function loadMatchOptions(){
+ const season=matchSeason.value; if(!season)return;
+ matchSelect.innerHTML='<option value="">Loading matches...</option>';
+ const data=await(await fetch('/api/matches?season='+season)).json();
+ matchSelect.innerHTML='<option value="">Select Match</option>'+data.map(m=>`<option value="${m.id}">${m.team1} vs ${m.team2} - ${m.date}</option>`).join('');
+}
+matchSeason.addEventListener('change',loadMatchOptions);
+matchSeason.value='2024'; loadMatchOptions();
+const shortName=t=>t.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase();
+async function loadMatch(){
+ if(!matchSelect.value){alert('Select season and match');return;}
+ const d=await(await fetch('/api/match?id='+matchSelect.value)).json();
+ if(!d.found){alert('Match not found');return;}
+ venueName.innerText=d.venue;matchDate.innerText=d.date+' • '+d.city;
+ team1Name.innerText=d.team1;team2Name.innerText=d.team2;
+ team1Logo.innerText=shortName(d.team1);team2Logo.innerText=shortName(d.team2);
+ team1Score.innerText=d.score1;team2Score.innerText=d.score2;
+ winnerText.innerText=d.winner+' won the match';
+ tossText.innerText=d.toss||'-';pomText.innerText=d.player_of_match||'-';
+ topBatName.innerText=d.top_bat.name;topBatTeam.innerText=d.top_bat.team;
+ topBatRuns.innerText=d.top_bat.runs;topBatBalls.innerText=d.top_bat.balls;
+ topBatFours.innerText=d.top_bat.fours;topBatSR.innerText=d.top_bat.strike_rate;
+ topBowlName.innerText=d.top_bowl.name;topBowlWkts.innerText=d.top_bowl.wickets;
+ topBowlOvers.innerText=d.top_bowl.overs;topBowlEcon.innerText=d.top_bowl.economy;topBowlRuns.innerText=d.top_bowl.runs;
+}
+function infoTable(rows){return '<table>'+rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')+'</table>';}
+async function loadLists(){
+ const d=await(await fetch('/api/lists')).json();
+ teamSelect.innerHTML=d.teams.map(t=>`<option>${t}</option>`).join('');
+ groundSelect.innerHTML=d.grounds.map(g=>`<option>${g}</option>`).join('');
+ totalTeams.innerText=d.teams.length;
+}
+async function loadTeam(){
+ const d=await(await fetch('/api/team?name='+encodeURIComponent(teamSelect.value))).json();
+ teamResult.innerHTML=`<h3>${d.team}</h3>`+infoTable([['Matches',d.matches],['Wins',d.wins],['Losses',d.matches-d.wins],['Win Percentage',d.win_pct+'%'],['Total Runs',d.runs],['Wickets Lost',d.wickets],['Fours',d.fours],['Sixes',d.sixes],['Top Batsman',d.top_bat],['Top Bowler',d.top_bowl]]);
+}
+async function loadSeason(){
+ const d=await(await fetch('/api/season?year='+seasonSelect.value)).json();
+ seasonResult.innerHTML=`<h3>Season ${d.season}</h3>`+infoTable([['Matches',d.matches],['Total Runs',d.runs],['Avg Runs Per Match',d.avg_runs],['Wickets',d.wickets],['Fours',d.fours],['Sixes',d.sixes],['Orange Cap',d.top_bat],['Purple Cap',d.top_bowl],['Champion',d.champion||'-']]);
+}
+async function loadGround(){
+ const d=await(await fetch('/api/ground?name='+encodeURIComponent(groundSelect.value))).json();
+ groundResult.innerHTML=`<h3>${d.ground}</h3>`+infoTable([['City',d.city],['Matches',d.matches],['Total Runs',d.runs],['Avg Runs Per Match',d.avg_runs],['Wickets',d.wickets],['Fours',d.fours],['Sixes',d.sixes],['Top Batsman Here',d.top_bat]]);
+}
+async function loadAnalysis(){
+ const d=await(await fetch('/api/analysis')).json();
+ analysisBox.innerHTML=infoTable([
+  ['Mean Runs Per Match',d.mean_match_runs],['Median Runs Per Match',d.median_match_runs],
+  ['Standard Deviation',d.std_match_runs],['Highest Match Total',d.highest_match_runs],
+  ['Lowest Match Total',d.lowest_match_runs],
+  ['Batting First Win Chance',d.bat_first_win_pct+'%'],
+  ['Chasing Win Chance',d.chase_win_pct+'%'],
+  ['Toss Winner Win Chance',d.toss_win_pct+'%']]);
+ const max=Math.max(...d.trend.map(t=>t.avg_runs));
+ trendBox.innerHTML=d.trend.map(t=>`<div class="trend-row"><span style="width:50px">${t.season}</span>
+  <div class="trend-bar" style="width:${Math.round(t.avg_runs*55/max)}%"></div>
+  <span>${t.avg_runs} avg runs, ${t.sixes} sixes, ${t.matches} matches</span></div>`).join('');
+ winBox.innerHTML='<table><tr><th>Team</th><th>Played</th><th>Wins</th><th>Losses</th><th>Win %</th></tr>'+
+  d.teams.map(t=>`<tr><td>${t.team}</td><td>${t.played}</td><td>${t.wins}</td><td>${t.played-t.wins}</td><td><b>${t.win_pct}%</b></td></tr>`).join('')+'</table>';
+ drawCharts(d);
+}
+function drawCharts(d){
+ const c=document.getElementById('lineChart'),x=c.getContext('2d');
+ const vals=d.trend.map(t=>t.avg_runs);
+ const min=Math.min(...vals)-20,max=Math.max(...vals)+20;
+ x.strokeStyle='#7c3aed';x.lineWidth=3;x.beginPath();
+ d.trend.forEach((t,i)=>{
+  const px=50+i*(820/(d.trend.length-1));
+  const py=280-(t.avg_runs-min)*240/(max-min);
+  if(i===0)x.moveTo(px,py);else x.lineTo(px,py);
+ });
+ x.stroke();
+ d.trend.forEach((t,i)=>{
+  const px=50+i*(820/(d.trend.length-1));
+  const py=280-(t.avg_runs-min)*240/(max-min);
+  x.fillStyle='#db2777';x.beginPath();x.arc(px,py,4,0,7);x.fill();
+  x.fillStyle='#111';x.font='11px Arial';
+  x.fillText(t.season,px-14,305);x.fillText(t.avg_runs,px-14,py-10);
+ });
+ const p=document.getElementById('pieChart'),g=p.getContext('2d');
+ const top=d.teams.slice(0,6);
+ const totalWins=top.reduce((s,t)=>s+t.wins,0);
+ const colors=['#7c3aed','#db2777','#f59e0b','#059669','#0284c7','#dc2626'];
+ let start=0;
+ top.forEach((t,i)=>{
+  const angle=t.wins/totalWins*Math.PI*2;
+  g.fillStyle=colors[i];g.beginPath();g.moveTo(260,210);
+  g.arc(260,210,180,start,start+angle);g.fill();start+=angle;
+ });
+ pieLegend.innerHTML=top.map((t,i)=>'<p><span style="display:inline-block;width:14px;height:14px;background:'+colors[i]+'"></span> '+t.team+': '+t.wins+' wins</p>').join('');
+}
+async function uploadCSV(){
+ const file=document.getElementById('csvFile').files[0];
+ if(!file){alert('Select CSV file first');return;}
+ const form=new FormData();form.append('file',file);
+ uploadMsg.innerText='Uploading...';
+ const d=await(await fetch('/api/upload',{method:'POST',body:form})).json();
+ uploadMsg.innerText=d.msg;
+ if(d.ok)setTimeout(()=>location.reload(),1500);
+}
+loadLists();loadAnalysis();
+</script>
+<script>
+const compareSection=document.createElement('section');
+compareSection.className='panel';
+compareSection.innerHTML=`
+  <h2>⚔️ Player Comparison</h2>
+  <div class="filter-row">
+    <input id="player1Input" placeholder="Player 1, e.g. Virat" style="padding:12px;border-radius:10px;border:2px solid #c4b5fd">
+    <b>VS</b>
+    <input id="player2Input" placeholder="Player 2, e.g. Rohit" style="padding:12px;border-radius:10px;border:2px solid #c4b5fd">
+    <button class="main-btn" onclick="comparePlayers()">Compare</button>
+  </div>
+  <div id="compareResult"><p>Enter two player names and click Compare.</p></div>`;
+document.getElementById('playerPage').appendChild(compareSection);
+async function getPlayer(name){return await(await fetch('/api/player?name='+encodeURIComponent(name))).json();}
+async function comparePlayers(){
+ const n1=document.getElementById('player1Input').value.trim();
+ const n2=document.getElementById('player2Input').value.trim();
+ const box=document.getElementById('compareResult');
+ if(!n1||!n2){alert('Enter both player names');return;}
+ box.innerHTML='Comparing...';
+ const a=await getPlayer(n1),b=await getPlayer(n2);
+ if(!a.found||!b.found){box.innerHTML='One player not found. Check spelling.';return;}
+ const rows=[['Matches',a.matches,b.matches],['Runs',a.runs,b.runs],['Batting Average',a.batting_average,b.batting_average],['Strike Rate',a.strike_rate,b.strike_rate],['Highest Score',a.highest,b.highest],['Fours',a.fours,b.fours],['Sixes',a.sixes,b.sixes],['50s',a.fifties,b.fifties],['100s',a.hundreds,b.hundreds],['Wickets',a.wickets,b.wickets],['Economy',a.economy,b.economy]];
+ box.innerHTML=`<table><tr><th>Statistic</th><th>${a.name}</th><th>${b.name}</th><th>Better</th></tr>
+ ${rows.map(r=>{let better='Equal';
+  if(r[0]==='Economy')better=r[1]<r[2]?a.name:r[2]<r[1]?b.name:'Equal';
+  else better=r[1]>r[2]?a.name:r[2]>r[1]?b.name:'Equal';
+  return `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${better}</td></tr>`;}).join('')}
+ </table><p style="margin-top:12px"><b>Conclusion:</b> ${a.runs>b.runs?a.name:b.name} has more runs, ${a.strike_rate>b.strike_rate?a.name:b.name} has better strike rate, ${a.batting_average>b.batting_average?a.name:b.name} has better batting average.</p>`;
+}
+</script>
+</body></html>
